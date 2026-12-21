@@ -86,6 +86,8 @@
 //! Finally, our implementations are certainly not perfect! Feel free to
 //! challenge it and come to discuss!
 
+#![cfg_attr(test, allow(clippy::erasing_op, clippy::identity_op))]
+
 mod memory_usage;
 
 #[cfg(feature = "derive")]

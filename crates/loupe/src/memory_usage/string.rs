@@ -4,6 +4,8 @@ use crate::{MemoryUsage, MemoryUsageTracker};
 use std::mem;
 
 impl MemoryUsage for &str {
+    // Intentionally measure the size of the reference itself (fat/thin pointer).
+    #[allow(clippy::size_of_ref)]
     fn size_of_val(&self, tracker: &mut dyn MemoryUsageTracker) -> usize {
         mem::size_of_val(self) + self.as_bytes().size_of_val(tracker)
     }

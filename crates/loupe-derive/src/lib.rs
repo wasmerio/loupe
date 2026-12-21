@@ -200,12 +200,14 @@ fn derive_memory_usage_for_enum(
 
                         // Generate the `sum` part.
                         let sum = {
-                            let sum = join_fold(
-                                identifiers.map(|ident| quote! {
-                                    loupe::MemoryUsage::size_of_val(#ident, visited) - std::mem::size_of_val(#ident)
-                                }),
-                                |x, y| quote! { #x + #y },
-                                quote! { 0 },
+                            // Start from `size_of_val(self)` and evaluate
+                            // left to right, so that a field reporting less
+                            // than its inline size cannot underflow.
+                            let sum = identifiers.fold(
+                                quote! { std::mem::size_of_val(self) },
+                                |acc, ident| quote! {
+                                    #acc + loupe::MemoryUsage::size_of_val(#ident, visited) - std::mem::size_of_val(#ident)
+                                },
                             );
 
                             quote! { #sum }
@@ -220,10 +222,10 @@ fn derive_memory_usage_for_enum(
                     //
                     // We want to generate:
                     //
-                    //     Self::V => { 0 }
+                    //     Self::V => { size_of_val(self) }
                     Fields::Unit => {
                         let pattern = quote! {};
-                        let sum = quote! { 0 };
+                        let sum = quote! { std::mem::size_of_val(self) };
 
                         (pattern, sum)
                     },
@@ -262,12 +264,14 @@ fn derive_memory_usage_for_enum(
 
                         // Generate the `sum` part.
                         let sum = {
-                            let sum = join_fold(
-                                identifiers.map(|ident| quote! {
-                                    loupe::MemoryUsage::size_of_val(#ident, visited) - std::mem::size_of_val(#ident)
-                                }),
-                                |x, y| quote! { #x + #y },
-                                quote! { 0 },
+                            // Start from `size_of_val(self)` and evaluate
+                            // left to right, so that a field reporting less
+                            // than its inline size cannot underflow.
+                            let sum = identifiers.fold(
+                                quote! { std::mem::size_of_val(self) },
+                                |acc, ident| quote! {
+                                    #acc + loupe::MemoryUsage::size_of_val(#ident, visited) - std::mem::size_of_val(#ident)
+                                },
                             );
 
                             quote! { #sum }
@@ -278,7 +282,7 @@ fn derive_memory_usage_for_enum(
                 };
 
                 if must_skip(&variant.attrs) {
-                    sum = quote! { 0 };
+                    sum = quote! { std::mem::size_of_val(self) };
                 }
 
                 // At this step, `pattern` and `sum` are well
@@ -298,7 +302,7 @@ fn derive_memory_usage_for_enum(
         #where_clause
         {
             fn size_of_val(&self, visited: &mut loupe::MemoryUsageTracker) -> usize {
-                std::mem::size_of_val(self) + match self {
+                match self {
                     #match_arms
                 }
             }

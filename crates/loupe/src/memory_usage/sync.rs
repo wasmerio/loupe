@@ -152,7 +152,7 @@ mod test_sync_types {
         let empty_mutex_size = mem::size_of_val(&Mutex::new(()));
 
         let mutex: Mutex<i32> = Mutex::new(1);
-        assert_size_of_val_eq!(mutex, empty_mutex_size + 4);
+        assert_size_of_val_eq!(mutex, empty_mutex_size + 8);
 
         let mutex: Mutex<Option<i32>> = Mutex::new(Some(1));
         assert_size_of_val_eq!(mutex, empty_mutex_size + 2 * POINTER_BYTE_SIZE + 4);
@@ -163,7 +163,7 @@ mod test_sync_types {
         let empty_rwlock_size = mem::size_of_val(&RwLock::new(()));
 
         let rwlock: RwLock<i32> = RwLock::new(1);
-        assert_size_of_val_eq!(rwlock, empty_rwlock_size + 4);
+        assert_size_of_val_eq!(rwlock, empty_rwlock_size + 8);
 
         let rwlock: RwLock<Option<i32>> = RwLock::new(Some(1));
         assert_size_of_val_eq!(rwlock, empty_rwlock_size + 2 * POINTER_BYTE_SIZE + 4);

@@ -12,6 +12,6 @@ indexmap = { version = "2", optional = true }
 rustversion = "1.0"
 
 [features]
-default = ["derive"]
+default = ["derive", "enable-indexmap"]
 derive = ["loupe-derive"]
 enable-indexmap = ["indexmap"]
