@@ -52,6 +52,8 @@ impl<T> MemoryUsage for &T
 where
     T: MemoryUsage,
 {
+    // Intentionally measure the size of the reference itself (fat/thin pointer).
+    #[allow(clippy::size_of_ref)]
     fn size_of_val(&self, tracker: &mut dyn MemoryUsageTracker) -> usize {
         mem::size_of_val(self)
             + if tracker.track(*self as *const T as *const ()) {
@@ -66,6 +68,8 @@ impl<T> MemoryUsage for &mut T
 where
     T: MemoryUsage,
 {
+    // Intentionally measure the size of the reference itself (fat/thin pointer).
+    #[allow(clippy::size_of_ref)]
     fn size_of_val(&self, tracker: &mut dyn MemoryUsageTracker) -> usize {
         mem::size_of_val(self)
             + if tracker.track(*self as *const T as *const ()) {
