@@ -14,22 +14,6 @@ mod slice;
 mod string;
 mod sync;
 
-pub use alloc::*;
-pub use any::*;
-pub use cell::*;
-pub use collection::*;
-pub use marker::*;
-pub use option::*;
-pub use path::*;
-pub use primitive::*;
-pub use ptr::*;
-pub use r#box::*;
-pub use remote::*;
-pub use result::*;
-pub use slice::*;
-pub use string::*;
-pub use sync::*;
-
 /// Size of a pointer for the compilation target.
 pub const POINTER_BYTE_SIZE: usize = if cfg!(target_pointer_width = "16") {
     2
