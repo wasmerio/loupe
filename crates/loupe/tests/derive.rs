@@ -231,3 +231,59 @@ fn test_ptr() {
     };
     assert_size_of_val_eq!(POINTER_BYTE_SIZE, ptr);
 }
+
+#[test]
+fn test_variant_smaller_than_inline_size() {
+    #[derive(MemoryUsage)]
+    enum Export {
+        Named(String),
+        #[allow(unused)]
+        Anon,
+    }
+
+    #[derive(MemoryUsage)]
+    enum Import {
+        Func {
+            module: String,
+            field: String,
+        },
+        #[allow(unused)]
+        Other,
+    }
+
+    assert_size_of_val_eq!(24, Export::Named("12345678".into()));
+    assert_size_of_val_eq!(
+        55,
+        Import::Func {
+            module: "wasi_snapshot_preview1".into(),
+            field: "f".into(),
+        }
+    );
+
+    assert_size_of_val_eq!(22, Export::Named("memory".into()));
+    assert_size_of_val_eq!(
+        36,
+        Import::Func {
+            module: "env".into(),
+            field: "f".into(),
+        }
+    );
+
+    #[derive(MemoryUsage)]
+    struct ImportKey {
+        module: String,
+        field: String,
+    }
+
+    #[derive(MemoryUsage)]
+    struct Name(String);
+
+    assert_size_of_val_eq!(
+        36,
+        ImportKey {
+            module: "env".into(),
+            field: "f".into(),
+        }
+    );
+    assert_size_of_val_eq!(22, Name("memory".into()));
+}
